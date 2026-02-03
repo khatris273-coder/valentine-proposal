@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>File Upload & Share</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 500px; margin: auto; }
+        h2 { text-align: center; }
+        ul { list-style: none; padding: 0; }
+        li { margin: 8px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Upload a File</h2>
+        <form id="uploadForm">
+            <input type="file" name="file" required>
+            <button type="submit">Upload</button>
+        </form>
+        <h2>Uploaded Files</h2>
+        <ul id="fileList"></ul>
+    </div>
+    <script>
+        const form = document.getElementById('uploadForm');
+        const fileList = document.getElementById('fileList');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            await fetch('/upload', {
+                method: 'POST',
+                body: formData
+            });
+            loadFiles();
+        });
+
+        async function loadFiles() {
+            const res = await fetch('/files');
+            const files = await res.json();
+            fileList.innerHTML = '';
+            files.forEach(file => {
+                const li = document.createElement('li');
+                const link = document.createElement('a');
+                link.href = `/uploads/${file}`;
+                link.textContent = file;
+                link.target = '_blank';
+                li.appendChild(link);
+                fileList.appendChild(li);
+            });
+        }
+
+        loadFiles();
+    </script>
+</body>
+</html>
